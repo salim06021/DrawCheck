@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>BoltDemo</AssemblyName>
+    <RootNamespace>BoltDemo</RootNamespace>
+    <UsesSolidWorks>true</UsesSolidWorks>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Update="SolidWorks.Interop.sldworks" Private="true" />
+    <Reference Update="SolidWorks.Interop.swconst" Private="true" />
+  </ItemGroup>
+</Project>
