@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Runtime.InteropServices;
 using SolidWorks.Interop.sldworks;
+using SolidWorks.Interop.swconst;
 
 namespace DrawCheck.Core;
 
@@ -36,8 +37,6 @@ public sealed class DrawingContext
 
 	private DrawingContext(ISldWorks app, IModelDoc2 doc)
 	{
-		//IL_0021: Unknown result type (might be due to invalid IL or missing references)
-		//IL_002b: Expected O, but got Unknown
 		App = app;
 		Doc = doc;
 		Drawing = (IDrawingDoc)doc;
@@ -52,7 +51,7 @@ public sealed class DrawingContext
 			error = "No document is open in SOLIDWORKS.";
 			return null;
 		}
-		if (doc.GetType() != 3)
+		if (doc.GetType() != (int)swDocumentTypes_e.swDocDRAWING)
 		{
 			error = "The active document \"" + doc.GetTitle() + "\" is not a drawing.";
 			return null;
@@ -63,10 +62,6 @@ public sealed class DrawingContext
 
 	private IReadOnlyList<SheetInfo> ReadSheets()
 	{
-		//IL_0085: Unknown result type (might be due to invalid IL or missing references)
-		//IL_008c: Expected O, but got Unknown
-		//IL_00de: Unknown result type (might be due to invalid IL or missing references)
-		//IL_00e8: Expected O, but got Unknown
 		if (!(Drawing.GetSheetNames() is object[] array) || array.Length == 0)
 		{
 			throw new InvalidOperationException("IDrawingDoc.GetSheetNames returned no sheet.");
@@ -81,12 +76,12 @@ public sealed class DrawingContext
 			{
 				throw new InvalidOperationException("IDrawingDoc.GetViews returned an empty sheet entry.");
 			}
-			IView val = (IView)array3[0];
-			if (val.Type != 1)
+			IView view = (IView)array3[0];
+			if (view.Type != (int)swDrawingViewTypes_e.swDrawingSheet)
 			{
 				throw new InvalidOperationException("IDrawingDoc.GetViews: first element is not a sheet.");
 			}
-			string name = val.GetName2();
+			string name = view.GetName2();
 			if (dictionary.ContainsKey(name))
 			{
 				throw new InvalidOperationException("Two sheets are named \"" + name + "\".");
@@ -97,7 +92,7 @@ public sealed class DrawingContext
 				list.Add(ReadView((IView)array3[j]));
 			}
 			dictionary.Add(name, list);
-			dictionary2.Add(name, new ViewInfo(val, name, string.Empty, null, string.Empty, isSheet: true));
+			dictionary2.Add(name, new ViewInfo(view, name, string.Empty, null, string.Empty, isSheet: true));
 		}
 		List<SheetInfo> list2 = new List<SheetInfo>();
 		array2 = array;
@@ -108,7 +103,7 @@ public sealed class DrawingContext
 			{
 				throw new InvalidOperationException("Sheet \"" + text + "\" was not found in IDrawingDoc.GetViews.");
 			}
-			list2.Add(new SheetInfo((ISheet)(object)Drawing[text], text, dictionary2[text], value));
+			list2.Add(new SheetInfo(Drawing.get_Sheet(text), text, dictionary2[text], value));
 		}
 		if (list2.Count != dictionary.Count)
 		{
@@ -135,13 +130,13 @@ public sealed class DrawingContext
 					{
 						bool opened;
 						string problem;
-						IModelDoc2 val = OpenPart(view.ModelName, out opened, out problem);
-						if (val != null)
+						IModelDoc2 modelDoc = OpenPart(view.ModelName, out opened, out problem);
+						if (modelDoc != null)
 						{
-							dictionary[view.ModelName] = val;
+							dictionary[view.ModelName] = modelDoc;
 							if (opened)
 							{
-								_openedByDrawCheck.Add(val);
+								_openedByDrawCheck.Add(modelDoc);
 							}
 						}
 						else
@@ -195,34 +190,32 @@ public sealed class DrawingContext
 			problem = "Model \"" + path + "\" is not loaded in SOLIDWORKS and the file was not found.";
 			return null;
 		}
-		object openDocumentByName = App.GetOpenDocumentByName(path);
-		IModelDoc2 val = (IModelDoc2)((openDocumentByName is IModelDoc2) ? openDocumentByName : null);
-		if (val != null)
+		if (App.GetOpenDocumentByName(path) is IModelDoc2 result)
 		{
 			problem = null;
-			return val;
+			return result;
 		}
-		bool documentVisible = App.GetDocumentVisible(1);
-		int num = 0;
-		int num2 = 0;
-		IModelDoc2 val2;
+		bool documentVisible = App.GetDocumentVisible((int)swDocumentTypes_e.swDocPART);
+		int Errors = 0;
+		int Warnings = 0;
+		IModelDoc2 modelDoc;
 		try
 		{
-			App.DocumentVisible(false, 1);
-			val2 = (IModelDoc2)(object)App.OpenDoc6(path, 1, 3, "", ref num, ref num2);
+			App.DocumentVisible(Visible: false, (int)swDocumentTypes_e.swDocPART);
+			modelDoc = App.OpenDoc6(path, (int)swDocumentTypes_e.swDocPART, (int)(swOpenDocOptions_e.swOpenDocOptions_Silent | swOpenDocOptions_e.swOpenDocOptions_ReadOnly), "", ref Errors, ref Warnings);
 		}
 		finally
 		{
-			App.DocumentVisible(documentVisible, 1);
+			App.DocumentVisible(documentVisible, (int)swDocumentTypes_e.swDocPART);
 		}
-		if (val2 == null)
+		if (modelDoc == null)
 		{
-			problem = "Model \"" + path + "\" is not loaded in SOLIDWORKS, and DrawCheck could not open it read-only (load error code " + num + ").";
+			problem = "Model \"" + path + "\" is not loaded in SOLIDWORKS, and DrawCheck could not open it read-only (load error code " + Errors + ").";
 			return null;
 		}
 		opened = true;
 		problem = null;
-		return val2;
+		return modelDoc;
 	}
 
 	private static ViewInfo ReadView(IView view)
@@ -230,18 +223,17 @@ public sealed class DrawingContext
 		string name = view.GetName2();
 		string modelName = view.GetReferencedModelName() ?? string.Empty;
 		string configuration = view.ReferencedConfiguration ?? string.Empty;
-		IModelDoc2 referencedDocument = (IModelDoc2)(object)view.ReferencedDocument;
-		IView val = view;
+		IModelDoc2 referencedDocument = view.ReferencedDocument;
+		IView view2 = view;
 		int num = 0;
 		while (referencedDocument == null && num < 20)
 		{
-			object baseView = val.GetBaseView();
-			val = (IView)((baseView is IView) ? baseView : null);
-			if (val == null)
+			view2 = view2.GetBaseView() as IView;
+			if (view2 == null)
 			{
 				break;
 			}
-			referencedDocument = (IModelDoc2)(object)val.ReferencedDocument;
+			referencedDocument = view2.ReferencedDocument;
 			num++;
 		}
 		return new ViewInfo(view, name, modelName, referencedDocument, configuration, isSheet: false);

@@ -4,7 +4,8 @@
     <TargetFramework>net48</TargetFramework>
     <Platforms>x64</Platforms>
     <PlatformTarget>x64</PlatformTarget>
-    <LangVersion>12.0</LangVersion>
+    <!-- 10.0: the 1.1.1 binaries carry no RefSafetyRules attribute, so they were not built with C# 11+. -->
+    <LangVersion>10.0</LangVersion>
     <Nullable>disable</Nullable>
     <ImplicitUsings>disable</ImplicitUsings>
 

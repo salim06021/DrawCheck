@@ -1,3 +1,5 @@
+using SolidWorks.Interop.swconst;
+
 namespace DrawCheck.Core;
 
 public static class SketchCheck
@@ -11,25 +13,25 @@ public static class SketchCheck
 	{
 		switch (constrainedStatus)
 		{
-		case 3:
+		case (int)swConstrainedStatus_e.swFullyConstrained:
 			state = "fully defined";
 			return CheckStatus.Ok;
-		case 2:
+		case (int)swConstrainedStatus_e.swUnderConstrained:
 			state = "under defined";
 			return CheckStatus.Error;
-		case 4:
+		case (int)swConstrainedStatus_e.swOverConstrained:
 			state = "over defined";
 			return CheckStatus.Error;
-		case 5:
+		case (int)swConstrainedStatus_e.swNoSolution:
 			state = "no solution found";
 			return CheckStatus.Error;
-		case 6:
+		case (int)swConstrainedStatus_e.swInvalidSolution:
 			state = "invalid solution";
 			return CheckStatus.Error;
-		case 7:
+		case (int)swConstrainedStatus_e.swAutosolveOff:
 			state = "status unknown (automatic solve is off)";
 			return CheckStatus.Unverifiable;
-		case 1:
+		case (int)swConstrainedStatus_e.swUnknownConstraint:
 			state = "status unknown";
 			return CheckStatus.Unverifiable;
 		default:

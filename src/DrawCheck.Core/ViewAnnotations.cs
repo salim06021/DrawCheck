@@ -23,30 +23,28 @@ public sealed class ViewAnnotations
 		if (view.GetDisplayDimensions() is object[] array)
 		{
 			object[] array2 = array;
-			foreach (object obj in array2)
+			for (int i = 0; i < array2.Length; i++)
 			{
-				IDisplayDimension val = (IDisplayDimension)((obj is IDisplayDimension) ? obj : null);
-				if (val == null)
+				if (!(array2[i] is IDisplayDimension item))
 				{
 					throw new InvalidOperationException("IView.GetDisplayDimensions returned an object that is not a display dimension.");
 				}
-				list.Add(val);
+				list.Add(item);
 			}
 		}
 		List<IAnnotation> list2 = new List<IAnnotation>();
 		if (view.GetAnnotations() is object[] array3)
 		{
 			object[] array2 = array3;
-			foreach (object obj2 in array2)
+			for (int i = 0; i < array2.Length; i++)
 			{
-				IAnnotation val2 = (IAnnotation)((obj2 is IAnnotation) ? obj2 : null);
-				if (val2 == null)
+				if (!(array2[i] is IAnnotation annotation))
 				{
 					throw new InvalidOperationException("IView.GetAnnotations returned an object that is not an annotation.");
 				}
-				if (val2.GetType() != 4)
+				if (annotation.GetType() != (int)swAnnotationType_e.swDisplayDimension)
 				{
-					list2.Add(val2);
+					list2.Add(annotation);
 				}
 			}
 		}
@@ -55,31 +53,26 @@ public sealed class ViewAnnotations
 
 	public static string TypeName(int annotationType)
 	{
-		//IL_0001: Unknown result type (might be due to invalid IL or missing references)
-		//IL_0002: Unknown result type (might be due to invalid IL or missing references)
-		//IL_0004: Unknown result type (might be due to invalid IL or missing references)
-		//IL_0052: Expected I4, but got Unknown
-		swAnnotationType_e val = (swAnnotationType_e)annotationType;
-		return (val - 1) switch
+		return (swAnnotationType_e)annotationType switch
 		{
-			3 => "Dimension", 
-			5 => "Note", 
-			4 => "Geometric tolerance", 
-			6 => "Surface finish symbol", 
-			1 => "Datum feature symbol", 
-			2 => "Datum target", 
-			7 => "Weld symbol", 
-			16 => "Weld bead", 
-			12 => "Center mark", 
-			14 => "Centerline", 
-			0 => "Cosmetic thread", 
-			9 => "Dowel pin symbol", 
-			11 => "Block", 
-			13 => "Table", 
-			10 => "Leader", 
-			8 => "Custom symbol", 
-			15 => "Datum origin", 
-			17 => "Revision cloud", 
+			swAnnotationType_e.swDisplayDimension => "Dimension", 
+			swAnnotationType_e.swNote => "Note", 
+			swAnnotationType_e.swGTol => "Geometric tolerance", 
+			swAnnotationType_e.swSFSymbol => "Surface finish symbol", 
+			swAnnotationType_e.swDatumTag => "Datum feature symbol", 
+			swAnnotationType_e.swDatumTargetSym => "Datum target", 
+			swAnnotationType_e.swWeldSymbol => "Weld symbol", 
+			swAnnotationType_e.swWeldBeadSymbol => "Weld bead", 
+			swAnnotationType_e.swCenterMarkSym => "Center mark", 
+			swAnnotationType_e.swCenterLine => "Centerline", 
+			swAnnotationType_e.swCThread => "Cosmetic thread", 
+			swAnnotationType_e.swDowelSym => "Dowel pin symbol", 
+			swAnnotationType_e.swBlock => "Block", 
+			swAnnotationType_e.swTableAnnotation => "Table", 
+			swAnnotationType_e.swLeader => "Leader", 
+			swAnnotationType_e.swCustomSymbol => "Custom symbol", 
+			swAnnotationType_e.swDatumOrigin => "Datum origin", 
+			swAnnotationType_e.swRevisionCloud => "Revision cloud", 
 			_ => "Annotation (type " + annotationType + ")", 
 		};
 	}

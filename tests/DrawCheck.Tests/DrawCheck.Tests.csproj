@@ -1,0 +1,35 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>DrawCheck.Tests</AssemblyName>
+    <RootNamespace>DrawCheck.Tests</RootNamespace>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+    <UsesSolidWorks>true</UsesSolidWorks>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.11.1" />
+    <PackageReference Include="xunit" Version="2.9.2" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="2.8.2" PrivateAssets="all" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- JavaScriptSerializer, to read testdata/expected.json. -->
+    <Reference Include="System.Web.Extensions" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\DrawCheck.Core\DrawCheck.Core.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The test host has no SolidWorksLocator: copy the interop DLLs next to the tests (never shipped). -->
+    <Reference Update="SolidWorks.Interop.sldworks" Private="true" />
+    <Reference Update="SolidWorks.Interop.swconst" Private="true" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="..\..\src\DrawCheck.App\drawcheck.config.json" Link="drawcheck.config.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Update="xunit.runner.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

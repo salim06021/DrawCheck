@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using SolidWorks.Interop.swconst;
 
 namespace DrawCheck.Core;
 
@@ -8,8 +9,18 @@ public static class DimensionCheck
 {
 	private static readonly int[] LengthTypes = new int[12]
 	{
-		1, 2, 4, 5, 6, 7, 8, 9, 11, 12,
-		14, 15
+		(int)swDimensionType_e.swOrdinateDimension,
+		(int)swDimensionType_e.swLinearDimension,
+		(int)swDimensionType_e.swArcLengthDimension,
+		(int)swDimensionType_e.swRadialDimension,
+		(int)swDimensionType_e.swDiameterDimension,
+		(int)swDimensionType_e.swHorOrdinateDimension,
+		(int)swDimensionType_e.swVertOrdinateDimension,
+		(int)swDimensionType_e.swZAxisDimension,
+		(int)swDimensionType_e.swHorLinearDimension,
+		(int)swDimensionType_e.swVertLinearDimension,
+		(int)swDimensionType_e.swRadialLinearDimension,
+		(int)swDimensionType_e.swDiametricLinearDimension
 	};
 
 	public static string FormatOverride(double value, int dimensionType)

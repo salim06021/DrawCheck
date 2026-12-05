@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Source rebuilt from the 1.1.1 binaries after the original was lost; no change of behavior
+  (see [docs/RECONSTRUCTION.md](docs/RECONSTRUCTION.md)). New xUnit test suite and `testdata/expected.json`.
+
 ## 1.1.1
 
 - Folder CSV export uses the Windows list separator and decimal symbol (Region settings), so it opens in

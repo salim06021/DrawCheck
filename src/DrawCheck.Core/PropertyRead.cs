@@ -1,3 +1,5 @@
+using SolidWorks.Interop.swconst;
+
 namespace DrawCheck.Core;
 
 public sealed class PropertyRead
@@ -32,15 +34,15 @@ public sealed class PropertyRead
 	{
 		switch (resultCode)
 		{
-		case 1:
+		case (int)swCustomInfoGetResult_e.swCustomInfoGetResult_NotPresent:
 			return NotPresent();
-		case 2:
+		case (int)swCustomInfoGetResult_e.swCustomInfoGetResult_ResolvedValue:
 			if (!wasResolved)
 			{
 				return new PropertyRead(PropertyReadState.NotResolved, valOut, resolvedValOut, null);
 			}
 			return new PropertyRead(PropertyReadState.Resolved, valOut, resolvedValOut, null);
-		case 0:
+		case (int)swCustomInfoGetResult_e.swCustomInfoGetResult_CachedValue:
 			return new PropertyRead(PropertyReadState.NotResolved, valOut, resolvedValOut, null);
 		default:
 			return Failed("ICustomPropertyManager.Get6 returned an unknown result code (" + resultCode + ").");

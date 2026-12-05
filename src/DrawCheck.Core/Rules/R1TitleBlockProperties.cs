@@ -19,7 +19,7 @@ public sealed class R1TitleBlockProperties : IRule
 		List<RequiredProperty> list3 = requiredProperties.Where((RequiredProperty p) => p.Source != PropertySource.Drawing).ToList();
 		if (list2.Count > 0)
 		{
-			ICustomPropertyManager manager = (ICustomPropertyManager)(object)((IModelDocExtension)drawing.Doc.Extension)[""];
+			ICustomPropertyManager manager = ((IModelDocExtension)drawing.Doc.Extension).get_CustomPropertyManager("");
 			foreach (RequiredProperty item in list2)
 			{
 				string detail;
@@ -70,8 +70,8 @@ public sealed class R1TitleBlockProperties : IRule
 			ViewInfo key = item.Key;
 			string sheet = string.Join(", ", item.Value);
 			string modelLabel = key.ModelLabel;
-			ICustomPropertyManager manager = (ICustomPropertyManager)(object)((IModelDocExtension)key.Model.Extension)[""];
-			ICustomPropertyManager manager2 = (ICustomPropertyManager)(object)((IModelDocExtension)key.Model.Extension)[key.Configuration];
+			ICustomPropertyManager manager = ((IModelDocExtension)key.Model.Extension).get_CustomPropertyManager("");
+			ICustomPropertyManager manager2 = ((IModelDocExtension)key.Model.Extension).get_CustomPropertyManager(key.Configuration);
 			foreach (RequiredProperty prop in props)
 			{
 				PropertyRead fileLevel = Read(manager, prop.Name);
@@ -131,10 +131,10 @@ public sealed class R1TitleBlockProperties : IRule
 		{
 			return PropertyRead.Failed("no custom property manager.");
 		}
-		string valOut = default(string);
-		string resolvedValOut = default(string);
-		bool wasResolved = default(bool);
-		bool flag = default(bool);
-		return PropertyRead.FromGet6(manager.Get6(name, true, ref valOut, ref resolvedValOut, ref wasResolved, ref flag), valOut, resolvedValOut, wasResolved);
+		string ValOut;
+		string ResolvedValOut;
+		bool WasResolved;
+		bool LinkToProperty;
+		return PropertyRead.FromGet6(manager.Get6(name, UseCached: true, out ValOut, out ResolvedValOut, out WasResolved, out LinkToProperty), ValOut, ResolvedValOut, WasResolved);
 	}
 }

@@ -15,26 +15,19 @@ public static class Selection
 		}
 		try
 		{
-			object activeDoc = app.ActiveDoc;
-			IModelDoc2 val = (IModelDoc2)((activeDoc is IModelDoc2) ? activeDoc : null);
-			if (val == null || !SameDocument(val, drawing))
+			if (!(app.ActiveDoc is IModelDoc2 active) || !SameDocument(active, drawing))
 			{
 				message = "Make \"" + drawing.Title + "\" the active document in SOLIDWORKS, then double-click again.";
 				return false;
 			}
-			if (item.TargetSheet != null)
+			if (item.TargetSheet != null && (!(drawing.Drawing.GetCurrentSheet() is ISheet sheet) || sheet.GetName() != item.TargetSheet) && !drawing.Drawing.ActivateSheet(item.TargetSheet))
 			{
-				object currentSheet = drawing.Drawing.GetCurrentSheet();
-				ISheet val2 = (ISheet)((currentSheet is ISheet) ? currentSheet : null);
-				if ((val2 == null || val2.GetName() != item.TargetSheet) && !drawing.Drawing.ActivateSheet(item.TargetSheet))
-				{
-					message = "SOLIDWORKS could not activate sheet \"" + item.TargetSheet + "\".";
-					return false;
-				}
+				message = "SOLIDWORKS could not activate sheet \"" + item.TargetSheet + "\".";
+				return false;
 			}
 			if (item.Annotation != null)
 			{
-				if (!item.Annotation.Select3(false, (SelectData)null))
+				if (!item.Annotation.Select3(Append: false, null))
 				{
 					message = "SOLIDWORKS did not select the item. Run the check again: the drawing may have changed.";
 					return false;
@@ -44,7 +37,7 @@ public static class Selection
 			}
 			if (item.View != null)
 			{
-				if (!((IModelDocExtension)drawing.Doc.Extension).SelectByID2(item.View, "DRAWINGVIEW", 0.0, 0.0, 0.0, false, 0, (Callout)null, 0))
+				if (!drawing.Doc.Extension.SelectByID2(item.View, "DRAWINGVIEW", 0.0, 0.0, 0.0, Append: false, 0, null, 0))
 				{
 					message = "SOLIDWORKS did not select view \"" + item.View + "\". Run the check again: the drawing may have changed.";
 					return false;

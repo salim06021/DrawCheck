@@ -6,6 +6,7 @@ using System.IO;
 using System.Linq;
 using System.Runtime.InteropServices;
 using SolidWorks.Interop.sldworks;
+using SolidWorks.Interop.swconst;
 
 namespace DrawCheck.Core;
 
@@ -69,30 +70,29 @@ public static class FolderCheck
 	private static DrawingRun CheckOne(ISldWorks app, string path, string relative, DrawCheckConfig config, List<string> safety)
 	{
 		Stopwatch stopwatch = Stopwatch.StartNew();
-		IModelDoc2 val = null;
+		IModelDoc2 modelDoc = null;
 		bool flag = false;
 		try
 		{
-			object openDocumentByName = app.GetOpenDocumentByName(path);
-			val = (IModelDoc2)((openDocumentByName is IModelDoc2) ? openDocumentByName : null);
-			if (val == null)
+			modelDoc = app.GetOpenDocumentByName(path) as IModelDoc2;
+			if (modelDoc == null)
 			{
-				val = OpenHidden(app, path, out var error);
-				if (val == null)
+				modelDoc = OpenHidden(app, path, out var error);
+				if (modelDoc == null)
 				{
 					return new DrawingRun(path, relative, null, error, stopwatch.Elapsed.TotalSeconds, wasAlreadyOpen: false);
 				}
 				flag = true;
 			}
 			string error2;
-			DrawingContext drawingContext = DrawingContext.TryCreate(app, val, out error2);
+			DrawingContext drawingContext = DrawingContext.TryCreate(app, modelDoc, out error2);
 			if (drawingContext == null)
 			{
 				return new DrawingRun(path, relative, null, error2, stopwatch.Elapsed.TotalSeconds, !flag);
 			}
-			bool saveFlag = val.GetSaveFlag();
+			bool saveFlag = modelDoc.GetSaveFlag();
 			CheckReport report = CheckEngine.Run(drawingContext, config);
-			if (val.GetSaveFlag() != saveFlag)
+			if (modelDoc.GetSaveFlag() != saveFlag)
 			{
 				safety.Add(relative + ": the check changed its \"needs saving\" flag.");
 			}
@@ -101,7 +101,7 @@ public static class FolderCheck
 		catch (Exception ex) when (!(ex is OutOfMemoryException) && !(ex is StackOverflowException))
 		{
 			string text = ((ex is COMException) ? ("SOLIDWORKS call failed (COM error 0x" + ((COMException)ex).ErrorCode.ToString("X8") + "): " + ex.Message) : (ex.GetType().Name + ": " + ex.Message));
-			return new DrawingRun(path, relative, null, "The check could not run: " + text, stopwatch.Elapsed.TotalSeconds, val != null && !flag);
+			return new DrawingRun(path, relative, null, "The check could not run: " + text, stopwatch.Elapsed.TotalSeconds, modelDoc != null && !flag);
 		}
 		finally
 		{
@@ -109,7 +109,7 @@ public static class FolderCheck
 			{
 				try
 				{
-					app.CloseDoc(val.GetTitle());
+					app.CloseDoc(modelDoc.GetTitle());
 					if (app.GetOpenDocumentByName(path) != null)
 					{
 						safety.Add(relative + ": still open after DrawCheck closed it. Close it without saving.");
@@ -125,34 +125,34 @@ public static class FolderCheck
 
 	private static IModelDoc2 OpenHidden(ISldWorks app, string path, out string error)
 	{
-		bool documentVisible = app.GetDocumentVisible(3);
-		int code = 0;
-		int num = 0;
-		IModelDoc2 val;
+		bool documentVisible = app.GetDocumentVisible((int)swDocumentTypes_e.swDocDRAWING);
+		int Errors = 0;
+		int Warnings = 0;
+		IModelDoc2 modelDoc;
 		try
 		{
-			app.DocumentVisible(false, 3);
-			val = (IModelDoc2)(object)app.OpenDoc6(path, 3, 3, "", ref code, ref num);
+			app.DocumentVisible(Visible: false, (int)swDocumentTypes_e.swDocDRAWING);
+			modelDoc = app.OpenDoc6(path, (int)swDocumentTypes_e.swDocDRAWING, (int)(swOpenDocOptions_e.swOpenDocOptions_Silent | swOpenDocOptions_e.swOpenDocOptions_ReadOnly), "", ref Errors, ref Warnings);
 		}
 		finally
 		{
-			app.DocumentVisible(documentVisible, 3);
+			app.DocumentVisible(documentVisible, (int)swDocumentTypes_e.swDocDRAWING);
 		}
-		error = ((val == null) ? ("SOLIDWORKS could not open the drawing read-only: " + LoadErrorText(code)) : null);
-		return val;
+		error = ((modelDoc == null) ? ("SOLIDWORKS could not open the drawing read-only: " + LoadErrorText(Errors)) : null);
+		return modelDoc;
 	}
 
 	public static string LoadErrorText(int code)
 	{
-		if ((code & 0x10000) != 0)
+		if ((code & (int)swFileLoadError_e.swFileWithSameTitleAlreadyOpen) != 0)
 		{
 			return "a document with the same name is already open in SOLIDWORKS (load error 0x10000). Close it and check again.";
 		}
-		if ((code & 2) != 0)
+		if ((code & (int)swFileLoadError_e.swFileNotFoundError) != 0)
 		{
 			return "file not found (load error 0x2).";
 		}
-		if ((code & 0x2000) != 0)
+		if ((code & (int)swFileLoadError_e.swFutureVersion) != 0)
 		{
 			return "the file was saved with a newer version of SOLIDWORKS (load error 0x2000).";
 		}

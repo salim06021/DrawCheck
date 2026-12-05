@@ -9,6 +9,7 @@ using System.Threading;
 using System.Windows.Forms;
 using DrawCheck.Core;
 using SolidWorks.Interop.sldworks;
+using SolidWorks.Interop.swconst;
 
 namespace DrawCheck.App;
 
@@ -162,7 +163,7 @@ internal sealed class MainForm : Form
 		_table = new ListView
 		{
 			Dock = DockStyle.Fill,
-			View = View.Details,
+			View = System.Windows.Forms.View.Details,
 			FullRowSelect = true,
 			MultiSelect = false,
 			HideSelection = false,
@@ -266,8 +267,7 @@ internal sealed class MainForm : Form
 				Fail(error);
 				return;
 			}
-			object activeDoc = _app.ActiveDoc;
-			IModelDoc2 doc = (IModelDoc2)((activeDoc is IModelDoc2) ? activeDoc : null);
+			IModelDoc2 doc = _app.ActiveDoc as IModelDoc2;
 			_drawing = DrawingContext.TryCreate(_app, doc, out error);
 			if (_drawing == null)
 			{
@@ -352,15 +352,15 @@ internal sealed class MainForm : Form
 			try
 			{
 				string error;
-				ISldWorks val = SwConnection.TryGetRunning(out error);
-				if (val == null)
+				ISldWorks sldWorks = SwConnection.TryGetRunning(out error);
+				if (sldWorks == null)
 				{
 					failure = error;
 				}
 				else
 				{
-					version = SwVersion.Describe(val.RevisionNumber());
-					run = FolderCheck.Run(val, folder, include, config, delegate(int i, int n, string name)
+					version = SwVersion.Describe(sldWorks.RevisionNumber());
+					run = FolderCheck.Run(sldWorks, folder, include, config, delegate(int i, int n, string name)
 					{
 						BeginInvoke((Action)delegate
 						{
@@ -438,7 +438,7 @@ internal sealed class MainForm : Form
 			return;
 		}
 		_status.Text = "Read-only check: " + run.SafetyIssues.Count + " problem(s), see the message.";
-		MessageBox.Show(this, string.Join(Environment.NewLine, run.SafetyIssues), "DrawCheck - read-only check", MessageBoxButtons.OK, MessageBoxIcon.Exclamation);
+		MessageBox.Show(this, string.Join(System.Environment.NewLine, run.SafetyIssues), "DrawCheck - read-only check", MessageBoxButtons.OK, MessageBoxIcon.Exclamation);
 	}
 
 	private void ShowSelectedDrawing()
@@ -470,27 +470,26 @@ internal sealed class MainForm : Form
 		try
 		{
 			string error;
-			ISldWorks val = SwConnection.TryGetRunning(out error);
-			if (val == null)
+			ISldWorks sldWorks = SwConnection.TryGetRunning(out error);
+			if (sldWorks == null)
 			{
 				_status.Text = error;
 				return;
 			}
-			object openDocumentByName = val.GetOpenDocumentByName(drawingRun.Path);
-			IModelDoc2 val2 = (IModelDoc2)((openDocumentByName is IModelDoc2) ? openDocumentByName : null);
-			if (val2 == null)
+			IModelDoc2 modelDoc = sldWorks.GetOpenDocumentByName(drawingRun.Path) as IModelDoc2;
+			if (modelDoc == null)
 			{
-				int code = 0;
-				int num = 0;
-				val2 = (IModelDoc2)(object)val.OpenDoc6(drawingRun.Path, 3, 1, "", ref code, ref num);
-				if (val2 == null)
+				int Errors = 0;
+				int Warnings = 0;
+				modelDoc = sldWorks.OpenDoc6(drawingRun.Path, (int)swDocumentTypes_e.swDocDRAWING, (int)swOpenDocOptions_e.swOpenDocOptions_Silent, "", ref Errors, ref Warnings);
+				if (modelDoc == null)
 				{
-					_status.Text = "SOLIDWORKS could not open " + drawingRun.RelativePath + ": " + FolderCheck.LoadErrorText(code);
+					_status.Text = "SOLIDWORKS could not open " + drawingRun.RelativePath + ": " + FolderCheck.LoadErrorText(Errors);
 					return;
 				}
 			}
-			int num2 = 0;
-			val.ActivateDoc3(val2.GetTitle(), false, 1, ref num2);
+			int Errors2 = 0;
+			sldWorks.ActivateDoc3(modelDoc.GetTitle(), UseUserPreferences: false, 1, ref Errors2);
 			_status.Text = "Opened in SOLIDWORKS: " + drawingRun.RelativePath + ". Use \"Check active drawing\" to select its items.";
 		}
 		catch (Exception ex) when (ex is COMException || ex is InvalidComObjectException)

@@ -83,15 +83,12 @@ non chargées). Le mode dossier doit donner les mêmes résultats, ligne pour li
 
 ## Lancer les tests avec SOLIDWORKS
 
-> Le projet `tests/DrawCheck.Tests` a été perdu avec l'ancien SSD et n'est pas encore reconstruit :
-> cette commande ne fonctionnera qu'une fois le projet recréé.
-
 Les tests sont écrits avec **xUnit** (adaptateur VSTest `xunit.runner.visualstudio` 2.8.2). Les tests
 qui pilotent SOLIDWORKS portent le trait `Category=SolidWorks` et sont regroupés dans **une seule
 collection xUnit** : ils s'exécutent l'un après l'autre, jamais en parallèle (en parallèle, ils se
 gênent dans la même session SOLIDWORKS).
 
-1. Ouvre SOLIDWORKS 2024 et ferme tous les documents.
+1. Ouvre SOLIDWORKS (2020 ou plus récent) et ferme tous les documents.
 2. Depuis la racine du dépôt :
 
 ```powershell
@@ -104,5 +101,8 @@ Tests unitaires seuls, sans SOLIDWORKS :
 dotnet test tests\DrawCheck.Tests\DrawCheck.Tests.csproj -p:Platform=x64 --filter "Category!=SolidWorks"
 ```
 
-Le programme ouvre chaque plan en lecture seule, lance les contrôles, affiche le détail de chaque
-contrôle, compare au résultat de `expected.json`, puis ferme le plan sans l'enregistrer.
+18 tests SOLIDWORKS : la connexion, chaque plan ouvert normalement (8), chaque plan ouvert en mode mise
+en plan détaillée (8), et le mode dossier sur `testdata/` (1). Chaque test ouvre le plan caché, en lecture
+seule, lance les contrôles, affiche le détail de chaque contrôle, compare au résultat de `expected.json`,
+vérifie que le plan n'est pas marqué « à enregistrer », puis le ferme sans l'enregistrer.
+Un plan absent fait échouer son test avec le message « Test drawing(s) not found ».

@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using SolidWorks.Interop.sldworks;
+using SolidWorks.Interop.swconst;
 
 namespace DrawCheck.Core.Rules;
 
@@ -11,8 +12,6 @@ public sealed class R2ModifiedDimensions : IRule
 
 	public IEnumerable<CheckItem> Run(DrawingContext drawing, DrawCheckConfig config)
 	{
-		//IL_0065: Unknown result type (might be due to invalid IL or missing references)
-		//IL_006c: Expected O, but got Unknown
 		List<CheckItem> list = new List<CheckItem>();
 		int num = 0;
 		int num2 = 0;
@@ -57,7 +56,7 @@ public sealed class R2ModifiedDimensions : IRule
 		if (!dimensionFacts.IsHoleCallout)
 		{
 			dimensionFacts.ShowsValue = dim.ShowDimensionValue;
-			dimensionFacts.Text = dim.GetText(3) + " " + dim.GetText(1) + dim.GetText(2) + " " + dim.GetText(4);
+			dimensionFacts.Text = dim.GetText((int)swDimensionTextParts_e.swDimensionTextCalloutAbove) + " " + dim.GetText((int)swDimensionTextParts_e.swDimensionTextPrefix) + dim.GetText((int)swDimensionTextParts_e.swDimensionTextSuffix) + " " + dim.GetText((int)swDimensionTextParts_e.swDimensionTextCalloutBelow);
 		}
 		return dimensionFacts;
 	}

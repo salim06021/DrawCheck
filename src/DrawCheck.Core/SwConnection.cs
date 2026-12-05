@@ -19,13 +19,12 @@ public static class SwConnection
 			error = "SOLIDWORKS is not running, or it runs with different user rights than DrawCheck (for example 'Run as administrator'). COM error 0x" + ex.ErrorCode.ToString("X8") + ".";
 			return null;
 		}
-		ISldWorks val = (ISldWorks)((activeObject is ISldWorks) ? activeObject : null);
-		if (val == null)
+		if (!(activeObject is ISldWorks result))
 		{
 			error = "The running object registered as 'SldWorks.Application' is not a SOLIDWORKS application.";
 			return null;
 		}
 		error = null;
-		return val;
+		return result;
 	}
 }

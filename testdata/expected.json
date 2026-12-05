@@ -1,0 +1,13 @@
+{
+  "comment": "Expected ERROR count per rule for each test drawing (see TEST_DRAWINGS.md). A rule with 0 errors must be OK. errorSheets lists the sheets the errors must be on.",
+  "drawings": [
+    { "file": "01_perfect.SLDDRW",                    "errors": { "R1": 0, "R2": 0, "R3": 0, "R4": 0, "R5": 0 } },
+    { "file": "02_R1_missing_properties.SLDDRW",      "errors": { "R1": 5, "R2": 0, "R3": 0, "R4": 0, "R5": 0 } },
+    { "file": "03_R2_modified_dimensions.SLDDRW",     "errors": { "R1": 0, "R2": 2, "R3": 0, "R4": 0, "R5": 0 } },
+    { "file": "04_R3_dangling_annotations.SLDDRW",    "errors": { "R1": 0, "R2": 0, "R3": 2, "R4": 0, "R5": 0 } },
+    { "file": "05_R4_underdefined_sketch.SLDDRW",     "errors": { "R1": 0, "R2": 0, "R3": 0, "R4": 1, "R5": 0 } },
+    { "file": "06_R5_missing_tolerance_note.SLDDRW",  "errors": { "R1": 0, "R2": 0, "R3": 0, "R4": 0, "R5": 1 }, "errorSheets": { "R5": [ "Sheet2" ] } },
+    { "file": "07_R5_note_in_sheet_format.SLDDRW",    "errors": { "R1": 0, "R2": 0, "R3": 0, "R4": 0, "R5": 0 } },
+    { "file": "08_all_errors.SLDDRW",                 "errors": { "R1": 5, "R2": 2, "R3": 2, "R4": 1, "R5": 1 } }
+  ]
+}

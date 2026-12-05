@@ -57,6 +57,11 @@ All figures were measured on SOLIDWORKS 2024 SP1.
 - **Speed:** about 2 to 4 s per drawing, both for the active drawing and in folder mode.
 - **Tests:** 143 unit tests, without SOLIDWORKS, and 18 integration tests that drive SOLIDWORKS.
 
+The original source was lost in December 2026 and rebuilt from the 1.1.1 binaries, with a new test suite
+(160 unit tests, 18 integration tests). The rebuilt code was checked against 1.1.1: same compiled code
+apart from compiler temporaries, and the same results on the unit tests, on 63,400 random inputs and on
+the 20 SOLIDWORKS 2026 sample drawings. See [docs/RECONSTRUCTION.md](docs/RECONSTRUCTION.md).
+
 ## Compatibility
 
 - **SOLIDWORKS 2020 or later:** every API member used is available in 2020 according to the API help.
@@ -73,7 +78,7 @@ the PC, found in the registry.
    No installer and no admin rights are needed.
 2. Run `DrawCheck.exe` with the same rights as SOLIDWORKS: both normal, or both "as administrator".
 
-To build from source you need the .NET 8 SDK and SOLIDWORKS 2024, whose interop DLLs are referenced at
+To build from source you need the .NET 8 SDK and SOLIDWORKS 2020 or later (1.1.1 was built with 2024), whose interop DLLs are referenced at
 build time. Another install folder can be passed with `-p:SolidWorksDir=...`:
 
 ```powershell

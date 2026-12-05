@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using SolidWorks.Interop.sldworks;
+using SolidWorks.Interop.swconst;
 
 namespace DrawCheck.Core.Rules;
 
@@ -19,16 +20,11 @@ public sealed class R5ToleranceNote : IRule
 			{
 				foreach (IAnnotation otherAnnotation in sheetAndView.Annotations.OtherAnnotations)
 				{
-					if (otherAnnotation.GetType() == 6)
+					if (otherAnnotation.GetType() == (int)swAnnotationType_e.swNote && otherAnnotation.GetSpecificAnnotation() is INote note)
 					{
-						object specificAnnotation = otherAnnotation.GetSpecificAnnotation();
-						INote val = (INote)((specificAnnotation is INote) ? specificAnnotation : null);
-						if (val != null)
-						{
-							bool flag = otherAnnotation.OwnerType == 2;
-							string text = (flag ? "sheet format" : (sheetAndView.IsSheet ? "sheet" : ("view " + sheetAndView.Name)));
-							list2.Add(new SheetNote(val.GetText(), flag, text));
-						}
+						bool flag = otherAnnotation.OwnerType == (int)swAnnotationOwner_e.swAnnotationOwner_DrawingTemplate;
+						string text = (flag ? "sheet format" : (sheetAndView.IsSheet ? "sheet" : ("view " + sheetAndView.Name)));
+						list2.Add(new SheetNote(note.GetText(), flag, text));
 					}
 				}
 			}

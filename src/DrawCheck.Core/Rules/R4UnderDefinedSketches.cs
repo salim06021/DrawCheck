@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using SolidWorks.Interop.sldworks;
+using SolidWorks.Interop.swconst;
 
 namespace DrawCheck.Core.Rules;
 
@@ -32,10 +33,10 @@ public sealed class R4UnderDefinedSketches : IRule
 				string modelLabel = view.ModelLabel;
 				switch (type)
 				{
-				case 2:
+				case (int)swDocumentTypes_e.swDocASSEMBLY:
 					list.Add(new CheckItem(CheckStatus.Unverifiable, "Assembly " + modelLabel + ": the parts inside an assembly are not checked by this version.", sheet.Name, view.Name));
 					continue;
-				case 1:
+				case (int)swDocumentTypes_e.swDocPART:
 					list.AddRange(CheckPart(view.Model, modelLabel, sheet.Name, view.Name));
 					continue;
 				}
@@ -51,10 +52,8 @@ public sealed class R4UnderDefinedSketches : IRule
 
 	private static IEnumerable<CheckItem> CheckPart(IModelDoc2 part, string title, string sheet, string view)
 	{
-		//IL_0064: Unknown result type (might be due to invalid IL or missing references)
-		//IL_006b: Expected O, but got Unknown
 		List<CheckItem> list = new List<CheckItem>();
-		if (!(((IFeatureManager)part.FeatureManager).GetFeatures(false) is object[] array))
+		if (!(part.FeatureManager.GetFeatures(ToplevelOnly: false) is object[] array))
 		{
 			list.Add(new CheckItem(CheckStatus.Unverifiable, "Part " + title + ": IFeatureManager.GetFeatures returned nothing.", sheet, view));
 			return list;
@@ -66,34 +65,32 @@ public sealed class R4UnderDefinedSketches : IRule
 		object[] array2 = array;
 		for (int i = 0; i < array2.Length; i++)
 		{
-			IFeature val = (IFeature)array2[i];
-			string typeName = val.GetTypeName2();
-			if ((typeName != "ProfileFeature" && typeName != "3DProfileFeature") || !hashSet.Add(val.Name))
+			IFeature feature = (IFeature)array2[i];
+			string typeName = feature.GetTypeName2();
+			if ((typeName != "ProfileFeature" && typeName != "3DProfileFeature") || !hashSet.Add(feature.Name))
 			{
 				continue;
 			}
-			IFeature ownerFeature = (IFeature)(object)val.GetOwnerFeature();
+			IFeature ownerFeature = feature.GetOwnerFeature();
 			if (ownerFeature != null && SketchCheck.IsAutomaticFlatPatternSketch(ownerFeature.GetTypeName2()))
 			{
-				list2.Add(val.Name);
+				list2.Add(feature.Name);
 				continue;
 			}
 			num++;
-			object specificFeature = val.GetSpecificFeature2();
-			ISketch val2 = (ISketch)((specificFeature is ISketch) ? specificFeature : null);
-			if (val2 == null)
+			if (!(feature.GetSpecificFeature2() is ISketch sketch))
 			{
-				list.Add(new CheckItem(CheckStatus.Unverifiable, "Part " + title + ", sketch \"" + val.Name + "\": the sketch could not be read.", sheet, view));
+				list.Add(new CheckItem(CheckStatus.Unverifiable, "Part " + title + ", sketch \"" + feature.Name + "\": the sketch could not be read.", sheet, view));
 				continue;
 			}
 			string state;
-			CheckStatus checkStatus = SketchCheck.Evaluate(val2.GetConstrainedStatus(), out state);
+			CheckStatus checkStatus = SketchCheck.Evaluate(sketch.GetConstrainedStatus(), out state);
 			if (checkStatus == CheckStatus.Ok)
 			{
 				num2++;
 				continue;
 			}
-			list.Add(new CheckItem(checkStatus, "Part " + title + ", sketch \"" + val.Name + "\": " + state + ".", sheet, view));
+			list.Add(new CheckItem(checkStatus, "Part " + title + ", sketch \"" + feature.Name + "\": " + state + ".", sheet, view));
 		}
 		list.Add(new CheckItem(CheckStatus.Ok, "Part " + title + ": " + num + ((num == 1) ? " sketch" : " sketches") + " checked, " + num2 + " fully defined" + ((list2.Count > 0) ? ("; not counted: automatic flat-pattern sketches " + string.Join(", ", list2.Select((string n) => "\"" + n + "\""))) : string.Empty) + ".", sheet, view));
 		return list;
