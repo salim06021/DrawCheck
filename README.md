@@ -39,7 +39,8 @@ table, detail per drawing, HTML and CSV export.
 
 ## Validation
 
-All figures were measured on SOLIDWORKS 2024 SP1.
+DrawCheck was validated on SOLIDWORKS 2024 SP1 (version 1.1.1), then checked again on SOLIDWORKS 2026
+after the source was rebuilt (version 1.1.2, see below). The figures below were measured on 2024 SP1.
 
 - **8 trap drawings** built for the purpose: one perfect drawing, one per rule with a deliberate error,
   one note in the sheet format, and one drawing with every error. Every expected error is found, and
@@ -55,12 +56,13 @@ All figures were measured on SOLIDWORKS 2024 SP1.
   - **Not confirmed by eye:** 4 dangling-annotation alerts come straight from SOLIDWORKS's own flag
     and were not checked visually.
 - **Speed:** about 2 to 4 s per drawing, both for the active drawing and in folder mode.
-- **Tests:** 143 unit tests, without SOLIDWORKS, and 18 integration tests that drive SOLIDWORKS.
+- **Tests:** 160 unit tests, without SOLIDWORKS, and 18 integration tests that drive SOLIDWORKS.
 
-The original source was lost in December 2026 and rebuilt from the 1.1.1 binaries, with a new test suite
-(160 unit tests, 18 integration tests). The rebuilt code was checked against 1.1.1: same compiled code
-apart from compiler temporaries, and the same results on the unit tests, on 63,400 random inputs and on
-the 20 SOLIDWORKS 2026 sample drawings. See [docs/RECONSTRUCTION.md](docs/RECONSTRUCTION.md).
+**Check on SOLIDWORKS 2026 after the rebuild.** The original source was lost in December 2026 and
+rebuilt from the 1.1.1 binaries, with a new test suite. The rebuilt code was checked against 1.1.1 on
+SOLIDWORKS 2026: same compiled code apart from compiler temporaries, and the same results on the unit
+tests, on 63,400 random inputs and on the 20 SOLIDWORKS 2026 sample drawings. The 8 trap drawings pass
+the 18 integration tests on 2026. See [docs/RECONSTRUCTION.md](docs/RECONSTRUCTION.md).
 
 ## Compatibility
 
