@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <UseWindowsForms>true</UseWindowsForms>
+    <AssemblyName>DrawCheck</AssemblyName>
+    <RootNamespace>DrawCheck.App</RootNamespace>
+    <UsesSolidWorks>true</UsesSolidWorks>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\DrawCheck.Core\DrawCheck.Core.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Read at start-up from the exe folder. -->
+    <None Update="drawcheck.config.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

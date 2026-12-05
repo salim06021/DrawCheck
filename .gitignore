@@ -1,0 +1,23 @@
+# Build output
+bin/
+obj/
+TestResults/
+.vs/
+*.user
+*.suo
+
+# Binaries: never in the repository (releases go to GitHub Releases)
+*.exe
+*.dll
+*.pdb
+release-*/
+*.zip
+
+# SOLIDWORKS files: they store absolute paths of the PC they were saved on
+*.sldprt
+*.SLDPRT
+*.slddrw
+*.SLDDRW
+*.sldasm
+*.SLDASM
+~$*

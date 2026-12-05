@@ -1,0 +1,28 @@
+# Changelog
+
+## 1.1.1
+
+- Folder CSV export uses the Windows list separator and decimal symbol (Region settings), so it opens in
+  columns in Excel whatever the regional settings; still UTF-8 with BOM for accents.
+- Distribution: DrawCheck no longer ships any SOLIDWORKS file. The interop DLLs are loaded at run time from
+  the SOLIDWORKS installed on the PC (found in the registry). Release binaries carry no debug path.
+
+## 1.1.0
+
+- New **Check folder…** mode: checks every `.slddrw` of a folder (optionally with subfolders), each drawing
+  opened hidden, read-only and silent, then closed without saving. Progress bar and Cancel.
+- Summary table (status, errors, unverifiable, rules in error), detail on click, open in SOLIDWORKS on double-click.
+- Export of the folder results as HTML (summary + details) and CSV.
+- Read-only check at the end of a run: no document left open by DrawCheck, no drawing marked as needing to be saved.
+
+## 1.0.1
+
+- R4 no longer counts the automatic sketches of a sheet-metal flat pattern (Bend-Lines, Bounding-Box).
+- A dimension without a name is shown as "Unnamed dimension".
+
+## 1.0.0
+
+- First version: checks the active drawing with 5 rules (R1 title block properties, R2 dimensions modified by
+  hand, R3 dangling annotations, R4 sketches not fully defined, R5 general tolerance note).
+- OK / ERROR / UNVERIFIABLE results, double-click to select the item in SOLIDWORKS, HTML report.
+- A part that is not loaded (detailing mode) is opened hidden and read-only, then closed.

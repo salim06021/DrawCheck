@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>DrawCheck.Core</AssemblyName>
+    <RootNamespace>DrawCheck.Core</RootNamespace>
+    <UsesSolidWorks>true</UsesSolidWorks>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- JavaScriptSerializer, used by ConfigLoader. -->
+    <Reference Include="System.Web.Extensions" />
+  </ItemGroup>
+</Project>

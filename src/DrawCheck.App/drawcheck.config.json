@@ -1,0 +1,19 @@
+{
+  "R1": {
+    "enabled": true,
+    "properties": [
+      { "name": "Description", "source": "model" },
+      { "name": "PartNo",      "source": "model" },
+      { "name": "Material",    "source": "model" },
+      { "name": "DrawnBy",     "source": "drawing" },
+      { "name": "Revision",    "source": "drawing" }
+    ]
+  },
+  "R2": { "enabled": true },
+  "R3": { "enabled": true },
+  "R4": { "enabled": true },
+  "R5": {
+    "enabled": true,
+    "keywords": [ "ISO 2768", "ISO 22081", "GENERAL TOLERANCES", "TOLÉRANCES GÉNÉRALES" ]
+  }
+}
