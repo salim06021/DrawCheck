@@ -13,7 +13,8 @@ namespace DrawCheck.Tests.Integration;
 
 /// <summary>
 /// Opens each test drawing of testdata/ read-only in the running SOLIDWORKS, runs the checks and compares
-/// with testdata/expected.json. The drawings are built by hand from TEST_DRAWINGS.md (they are not in git).
+/// with testdata/expected.json. The drawings are built from TEST_DRAWINGS.md, by hand or with
+/// tools/GenerateTestData (they are not in git).
 /// </summary>
 [Collection(SolidWorksCollection.Name)]
 [Trait("Category", "SolidWorks")]
@@ -104,25 +105,44 @@ public sealed class TestDrawingTests
         Assert.Null(app.GetOpenDocumentByName(path));
     }
 
-    private static IModelDoc2 OpenHidden(ISldWorks app, string path, bool detailingMode)
+    // Once, right after the test drawings were generated, every OpenDoc6 returned null with no load error
+    // (errors = 0) for a short while; the next run passed. Cause not found: such a refusal is retried.
+    private const int OpenAttempts = 5;
+    private static readonly TimeSpan OpenRetryDelay = TimeSpan.FromSeconds(2);
+
+    private IModelDoc2 OpenHidden(ISldWorks app, string path, bool detailingMode)
     {
         int options = (int)(swOpenDocOptions_e.swOpenDocOptions_Silent | swOpenDocOptions_e.swOpenDocOptions_ReadOnly);
         if (detailingMode)
         {
             options |= (int)swOpenDocOptions_e.swOpenDocOptions_OpenDetailingMode;
         }
-        bool visible = app.GetDocumentVisible((int)swDocumentTypes_e.swDocDRAWING);
         int errors = 0;
-        int warnings = 0;
-        IModelDoc2 doc;
-        try
+        IModelDoc2 doc = null;
+        for (int attempt = 1; attempt <= OpenAttempts; attempt++)
         {
-            app.DocumentVisible(false, (int)swDocumentTypes_e.swDocDRAWING);
-            doc = app.OpenDoc6(path, (int)swDocumentTypes_e.swDocDRAWING, options, "", ref errors, ref warnings);
-        }
-        finally
-        {
-            app.DocumentVisible(visible, (int)swDocumentTypes_e.swDocDRAWING);
+            bool visible = app.GetDocumentVisible((int)swDocumentTypes_e.swDocDRAWING);
+            errors = 0;
+            int warnings = 0;
+            try
+            {
+                app.DocumentVisible(false, (int)swDocumentTypes_e.swDocDRAWING);
+                doc = app.OpenDoc6(path, (int)swDocumentTypes_e.swDocDRAWING, options, "", ref errors, ref warnings);
+            }
+            finally
+            {
+                app.DocumentVisible(visible, (int)swDocumentTypes_e.swDocDRAWING);
+            }
+            if (doc != null || errors != 0)
+            {
+                break;
+            }
+            _out.WriteLine("OpenDoc6 returned no document and no load error (attempt " + attempt + " of " + OpenAttempts + ")"
+                + (attempt < OpenAttempts ? ", retrying in " + OpenRetryDelay.TotalSeconds + " s." : "."));
+            if (attempt < OpenAttempts)
+            {
+                System.Threading.Thread.Sleep(OpenRetryDelay);
+            }
         }
         Assert.True(doc != null, "SOLIDWORKS could not open " + path + ": " + FolderCheck.LoadErrorText(errors));
         return doc;

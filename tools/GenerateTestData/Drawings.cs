@@ -76,16 +76,38 @@ namespace GenerateTestData
             foreach (DrawingSpec spec in All)
             {
                 Log.Step("Saved " + spec.File + ", reopened read-only");
-                int errors = 0;
-                int warnings = 0;
-                IModelDoc2 doc = _app.OpenDoc6(PathOf(spec), (int)swDocumentTypes_e.swDocDRAWING,
-                    (int)(swOpenDocOptions_e.swOpenDocOptions_Silent | swOpenDocOptions_e.swOpenDocOptions_ReadOnly), "", ref errors, ref warnings);
-                Sw.Require(doc != null, "Could not reopen " + spec.File + " (errors " + errors + ").");
-                ICustomPropertyManager properties = Sw.FileProperties(doc);
-                Log.Fact("drawing property " + Sw.DescribeProperty(properties, "DrawnBy") + "; " + Sw.DescribeProperty(properties, "Revision"));
-                Describe(doc, (IDrawingDoc)doc);
-                Sw.Close(_app, doc);
+                for (int attempt = 1; ; attempt++)
+                {
+                    try
+                    {
+                        ReadBack(spec);
+                        break;
+                    }
+                    catch (System.Runtime.InteropServices.COMException e) when (e.HResult == RpcDisconnected && attempt < ReadBackAttempts)
+                    {
+                        // Seen once on 08: an annotation object went stale while it was read (the files were
+                        // already written). Close everything this pass opened and read the drawing again.
+                        Log.Info("read-back interrupted (" + e.Message.Trim() + "), reading " + spec.File + " again");
+                        _app.CloseAllDocuments(true);
+                    }
+                }
             }
+        }
+
+        private const int RpcDisconnected = unchecked((int)0x80010108);
+        private const int ReadBackAttempts = 3;
+
+        private void ReadBack(DrawingSpec spec)
+        {
+            int errors = 0;
+            int warnings = 0;
+            IModelDoc2 doc = _app.OpenDoc6(PathOf(spec), (int)swDocumentTypes_e.swDocDRAWING,
+                (int)(swOpenDocOptions_e.swOpenDocOptions_Silent | swOpenDocOptions_e.swOpenDocOptions_ReadOnly), "", ref errors, ref warnings);
+            Sw.Require(doc != null, "Could not reopen " + spec.File + " (errors " + errors + ").");
+            ICustomPropertyManager properties = Sw.FileProperties(doc);
+            Log.Fact("drawing property " + Sw.DescribeProperty(properties, "DrawnBy") + "; " + Sw.DescribeProperty(properties, "Revision"));
+            Describe(doc, (IDrawingDoc)doc);
+            Sw.Close(_app, doc);
         }
 
         private void Build(DrawingSpec spec)

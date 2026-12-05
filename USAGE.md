@@ -1,4 +1,4 @@
-# DrawCheck 1.1.1 — mode d'emploi
+# DrawCheck 1.1.2 — mode d'emploi
 
 DrawCheck contrôle la mise en plan SOLIDWORKS ouverte, ou tous les plans d'un dossier, avant envoi.
 Il ne modifie, ne reconstruit et n'enregistre jamais un fichier.

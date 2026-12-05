@@ -67,7 +67,7 @@ the 20 SOLIDWORKS 2026 sample drawings. See [docs/RECONSTRUCTION.md](docs/RECONS
 - **SOLIDWORKS 2020 or later:** every API member used is available in 2020 according to the API help.
   16 old members carry no version line in the SOLIDWORKS 2026 API help and are marked as "not proven" in
   API_USED.md.
-- **Tested only on SOLIDWORKS 2024 SP1.**
+- **Tested on SOLIDWORKS 2024 SP1** (1.1.1) **and SOLIDWORKS 2026** (1.1.2: the 8 trap drawings and the 20 sample drawings). Not tested on 2020 to 2023 or 2025.
 - **Windows 10/11, x64, .NET Framework 4.8.**
 
 DrawCheck ships **no SOLIDWORKS file**: the interop DLLs are loaded from the SOLIDWORKS installed on
@@ -75,11 +75,11 @@ the PC, found in the registry.
 
 ## Install
 
-1. Download `DrawCheck-1.1.1.zip` from the [Releases](../../releases) page and unzip it anywhere.
+1. Download `DrawCheck-1.1.2.zip` from the [Releases](../../releases) page and unzip it anywhere.
    No installer and no admin rights are needed.
 2. Run `DrawCheck.exe` with the same rights as SOLIDWORKS: both normal, or both "as administrator".
 
-To build from source you need the .NET 8 SDK and SOLIDWORKS 2020 or later (1.1.1 was built with 2024), whose interop DLLs are referenced at
+To build from source you need the .NET 8 SDK and SOLIDWORKS 2020 or later (1.1.2 was built with 2026), whose interop DLLs are referenced at
 build time. Another install folder can be passed with `-p:SolidWorksDir=...`:
 
 ```powershell

@@ -26,7 +26,7 @@ GitHub `v1.1.1`). Un comportement différent de la 1.1.1 sans changement voulu =
 
 ```
 DrawCheck.sln              plateformes x64 uniquement
-Directory.Build.props      net48, x64, C# 10, version 1.1.1, références interop SOLIDWORKS (Private=false)
+Directory.Build.props      net48, x64, C# 10, version 1.1.2, références interop SOLIDWORKS (Private=false)
 src/DrawCheck.Core/        moteur : ConfigLoader, CheckEngine + IRule, DrawingRun, FolderRun/FolderCheck,
                            HtmlReport, FolderCsv, Selection, SolidWorksLocator, SwConnection
 src/DrawCheck.Core/Rules/  R1TitleBlockProperties … R5ToleranceNote
@@ -74,7 +74,8 @@ charge l'interop depuis `api\redist`. Lancer DrawCheck avec les mêmes droits qu
 
 - Les plans et pièces de test (`testdata/*.SLDDRW`, `testdata/models/`) : à recréer avec
   `tools\GenerateTestData` (ou à la main), puis à contrôler à l'œil.
-- `docs/images/` (captures du README).
+
+Les captures du README (`docs/images/`) ont été refaites avec la 1.1.2 (plan 08, mode dossier sur `testdata/`).
 
 ## Règles de travail (spécification d'origine)
 

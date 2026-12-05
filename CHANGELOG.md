@@ -1,13 +1,19 @@
 # Changelog
 
-## Unreleased
+## 1.1.2
 
+No change of behavior: same checks and results as 1.1.1.
+
+- Built against the SOLIDWORKS 2026 interop (34.2) instead of 2024 (32.1). At run time DrawCheck still loads
+  the interop of the SOLIDWORKS installed on the PC, whatever its version.
 - Source rebuilt from the 1.1.1 binaries after the original was lost; no change of behavior
   (see [docs/RECONSTRUCTION.md](docs/RECONSTRUCTION.md)). New xUnit test suite and `testdata/expected.json`.
 - New development tool `tools/GenerateTestData`: builds the test parts and drawings of
   `testdata/TEST_DRAWINGS.md` through the SOLIDWORKS API. Not part of the release. The replaced dimension 100
   of drawings 03 and 08 is now a drawing reference dimension: the text of a model dimension is saved in the
   part, so it was lost.
+- Integration tests: a drawing that SOLIDWORKS refuses to open with no load error is retried (up to 5 times,
+  2 s apart), after such refusals were seen once right after generating the test drawings.
 
 ## 1.1.1
 

@@ -13,6 +13,9 @@ TestResults/
 release-*/
 *.zip
 
+# Real (customer) drawings used for manual checks: never in the repository
+testdata/real/
+
 # SOLIDWORKS files: they store absolute paths of the PC they were saved on
 *.sldprt
 *.SLDPRT
