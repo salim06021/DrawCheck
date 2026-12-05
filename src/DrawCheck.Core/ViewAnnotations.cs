@@ -5,50 +5,54 @@ using SolidWorks.Interop.swconst;
 
 namespace DrawCheck.Core;
 
-public sealed class ViewAnnotations
+// The two lists are read apart (1.1.1 read both at once): on a drawing opened hidden (folder mode),
+// SOLIDWORKS 2026 fails IView.GetAnnotations (RPC_E_SERVERFAULT) on any view holding a geometric tolerance,
+// while IView.GetDisplayDimensions still works. Reading apart keeps R2 (dimensions only) checkable.
+public static class ViewAnnotations
 {
-	public IReadOnlyList<IDisplayDimension> Dimensions { get; }
-
-	public IReadOnlyList<IAnnotation> OtherAnnotations { get; }
-
-	private ViewAnnotations(IList<IDisplayDimension> dimensions, IList<IAnnotation> others)
+	internal static IReadOnlyList<IDisplayDimension> ReadDimensions(IView view)
 	{
-		Dimensions = new List<IDisplayDimension>(dimensions).AsReadOnly();
-		OtherAnnotations = new List<IAnnotation>(others).AsReadOnly();
-	}
-
-	internal static ViewAnnotations Read(IView view)
-	{
-		List<IDisplayDimension> list = new List<IDisplayDimension>();
-		if (view.GetDisplayDimensions() is object[] array)
+		List<IDisplayDimension> dimensions = new List<IDisplayDimension>();
+		if (view.GetDisplayDimensions() is object[] objects)
 		{
-			object[] array2 = array;
-			for (int i = 0; i < array2.Length; i++)
+			foreach (object item in objects)
 			{
-				if (!(array2[i] is IDisplayDimension item))
+				if (!(item is IDisplayDimension dimension))
 				{
 					throw new InvalidOperationException("IView.GetDisplayDimensions returned an object that is not a display dimension.");
 				}
-				list.Add(item);
+				dimensions.Add(dimension);
 			}
 		}
-		List<IAnnotation> list2 = new List<IAnnotation>();
-		if (view.GetAnnotations() is object[] array3)
+		return dimensions.AsReadOnly();
+	}
+
+	/// <summary>The annotations of the view other than dimensions.</summary>
+	internal static IReadOnlyList<IAnnotation> ReadOthers(IView view)
+	{
+		List<IAnnotation> others = new List<IAnnotation>();
+		if (view.GetAnnotations() is object[] objects)
 		{
-			object[] array2 = array3;
-			for (int i = 0; i < array2.Length; i++)
+			foreach (object item in objects)
 			{
-				if (!(array2[i] is IAnnotation annotation))
+				if (!(item is IAnnotation annotation))
 				{
 					throw new InvalidOperationException("IView.GetAnnotations returned an object that is not an annotation.");
 				}
 				if (annotation.GetType() != (int)swAnnotationType_e.swDisplayDimension)
 				{
-					list2.Add(annotation);
+					others.Add(annotation);
 				}
 			}
 		}
-		return new ViewAnnotations(list, list2);
+		return others.AsReadOnly();
+	}
+
+	/// <summary>Text of an unverifiable item for a view whose annotations other than dimensions could not be read.</summary>
+	public static string UnreadableText(string what, Exception ex)
+	{
+		return "The annotations other than dimensions of " + what + " could not be read, so they were not checked: " + CheckEngine.Describe(ex)
+			+ ". SOLIDWORKS can fail to read geometric tolerances when the drawing is opened hidden (folder mode): open the drawing and use \"Check active drawing\".";
 	}
 
 	public static string TypeName(int annotationType)

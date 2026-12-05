@@ -1,4 +1,4 @@
-# DrawCheck 1.1.2 — mode d'emploi
+# DrawCheck 1.1.3 — mode d'emploi
 
 DrawCheck contrôle la mise en plan SOLIDWORKS ouverte, ou tous les plans d'un dossier, avant envoi.
 Il ne modifie, ne reconstruit et n'enregistre jamais un fichier.
@@ -94,6 +94,8 @@ DrawCheck. S'il est invalide, DrawCheck affiche quelle clé corriger et refuse d
 - R5 : seul le texte des **notes** est lu, pas celui des blocs ni des tableaux.
 - Dossier : SOLIDWORKS ne peut pas ouvrir deux documents de même nom en même temps ; un plan dont un
   homonyme est déjà ouvert → 🟠 « a document with the same name is already open ».
-- Dossier : rarement, SOLIDWORKS échoue à lire les annotations d'un plan ouvert **caché** (erreur
-  `0x80010105`, vu sur 1 plan exemple sur 16) → R2, R3, R5 🟠 pour ce plan. L'ouvrir (double-clic) et utiliser
-  **Check active drawing**. Le premier échec de ce type dans une session SOLIDWORKS peut prendre plusieurs minutes.
+- Dossier : SOLIDWORKS échoue à lire les annotations d'une vue qui contient une **tolérance géométrique**
+  quand le plan est ouvert **caché** (erreur `0x80010105`, vu avec SOLIDWORKS 2026) → R3 🟠 pour cette vue
+  (nommée), R5 🟠 seulement si aucune note de tolérances n'est trouvée ailleurs sur la feuille ; R2 reste
+  contrôlé. L'ouvrir (double-clic) et utiliser **Check active drawing**. Le premier échec de ce type dans
+  une session SOLIDWORKS peut prendre plusieurs minutes.

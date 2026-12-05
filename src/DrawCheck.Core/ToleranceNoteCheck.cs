@@ -7,6 +7,12 @@ public static class ToleranceNoteCheck
 {
 	public static CheckStatus Evaluate(IList<SheetNote> notes, bool sheetFormatVisible, IReadOnlyList<string> keywords, out string detail)
 	{
+		return Evaluate(notes, sheetFormatVisible, keywords, new string[0], out detail);
+	}
+
+	/// <param name="unreadable">Where the annotations could not be read ("the sheet itself", "view X"): a note may be there.</param>
+	public static CheckStatus Evaluate(IList<SheetNote> notes, bool sheetFormatVisible, IReadOnlyList<string> keywords, IReadOnlyList<string> unreadable, out string detail)
+	{
 		int num = notes.Count((SheetNote n) => n.InSheetFormat);
 		string text = notes.Count + ((notes.Count == 1) ? " note" : " notes") + " read, " + num + " of them in the sheet format";
 		foreach (SheetNote note in notes)
@@ -17,6 +23,11 @@ public static class ToleranceNoteCheck
 				detail = "\"" + text2 + "\" found in a note (" + note.Where + "): \"" + Shorten(note.Text) + "\" (" + text + ").";
 				return CheckStatus.Ok;
 			}
+		}
+		if (unreadable.Count > 0)
+		{
+			detail = "No tolerance keyword found (" + text + "), but the annotations of " + string.Join(", ", unreadable) + " could not be read: they may hold the note.";
+			return CheckStatus.Unverifiable;
 		}
 		if (sheetFormatVisible && num == 0)
 		{

@@ -56,7 +56,7 @@ after the source was rebuilt (version 1.1.2, see below). The figures below were 
   - **Not confirmed by eye:** 4 dangling-annotation alerts come straight from SOLIDWORKS's own flag
     and were not checked visually.
 - **Speed:** about 2 to 4 s per drawing, both for the active drawing and in folder mode.
-- **Tests:** 160 unit tests, without SOLIDWORKS, and 18 integration tests that drive SOLIDWORKS.
+- **Tests:** 163 unit tests, without SOLIDWORKS, and 18 integration tests that drive SOLIDWORKS.
 
 **Check on SOLIDWORKS 2026 after the rebuild.** The original source was lost in December 2026 and
 rebuilt from the 1.1.1 binaries, with a new test suite. The rebuilt code was checked against 1.1.1 on
@@ -64,12 +64,20 @@ SOLIDWORKS 2026: same compiled code apart from compiler temporaries, and the sam
 tests, on 63,400 random inputs and on the 20 SOLIDWORKS 2026 sample drawings. The 8 trap drawings pass
 the 18 integration tests on 2026. See [docs/RECONSTRUCTION.md](docs/RECONSTRUCTION.md).
 
+**1.1.3 on the 20 SOLIDWORKS 2026 sample drawings** (folder mode, compared with 1.1.1). 18 drawings give
+the same results. The 2 others hold a geometric tolerance, which SOLIDWORKS 2026 cannot read in a drawing
+opened hidden: with 1.1.1, R2, R3 and R5 could not run on them (6 UNVERIFIABLE). With 1.1.3, R2 is
+checked, R3 is UNVERIFIABLE only for the view holding the tolerance, and R5 for its sheet. In all, 148
+errors and 27 unverifiable results, against 144 and 27 with 1.1.1. The 4 new errors: 2 dangling
+dimensions on `gtolwitnessline` (its model is missing; the active drawing reports them too) and 2 sheets
+of `cabinet_bath` without a tolerance note.
+
 ## Compatibility
 
 - **SOLIDWORKS 2020 or later:** every API member used is available in 2020 according to the API help.
   16 old members carry no version line in the SOLIDWORKS 2026 API help and are marked as "not proven" in
   API_USED.md.
-- **Tested on SOLIDWORKS 2024 SP1** (1.1.1) **and SOLIDWORKS 2026** (1.1.2: the 8 trap drawings and the 20 sample drawings). Not tested on 2020 to 2023 or 2025.
+- **Tested on SOLIDWORKS 2024 SP1** (1.1.1) **and SOLIDWORKS 2026** (1.1.2 and 1.1.3: the 8 trap drawings and the 20 sample drawings). Not tested on 2020 to 2023 or 2025.
 - **Windows 10/11, x64, .NET Framework 4.8.**
 
 DrawCheck ships **no SOLIDWORKS file**: the interop DLLs are loaded from the SOLIDWORKS installed on
@@ -77,11 +85,11 @@ the PC, found in the registry.
 
 ## Install
 
-1. Download `DrawCheck-1.1.2.zip` from the [Releases](../../releases) page and unzip it anywhere.
+1. Download `DrawCheck-1.1.3.zip` from the [Releases](../../releases) page and unzip it anywhere.
    No installer and no admin rights are needed.
 2. Run `DrawCheck.exe` with the same rights as SOLIDWORKS: both normal, or both "as administrator".
 
-To build from source you need the .NET 8 SDK and SOLIDWORKS 2020 or later (1.1.2 was built with 2026), whose interop DLLs are referenced at
+To build from source you need the .NET 8 SDK and SOLIDWORKS 2020 or later (1.1.3 was built with 2026), whose interop DLLs are referenced at
 build time. Another install folder can be passed with `-p:SolidWorksDir=...`:
 
 ```powershell
@@ -126,8 +134,9 @@ is an error, so a typo can never switch a check off silently.
   override is still checked.
 - **R4:** the parts inside an assembly view are not checked (UNVERIFIABLE).
 - **R5:** only notes are read, not text in blocks or tables.
-- **Folder mode:** rarely, SOLIDWORKS fails to read the annotations of a drawing opened hidden. This
-  happened on 1 of the 16 tutorial drawings. Those rules then say UNVERIFIABLE: check that drawing with
+- **Folder mode:** SOLIDWORKS fails to read the annotations of a view holding a **geometric tolerance**
+  when the drawing is opened hidden (seen with SOLIDWORKS 2026). R3 then says UNVERIFIABLE for that view,
+  and R5 too if no tolerance note is found elsewhere on the sheet: check that drawing with
   **Check active drawing**.
 
 ## Roadmap

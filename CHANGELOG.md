@@ -1,5 +1,20 @@
 # Changelog
 
+## 1.1.3
+
+Fix of folder mode on drawings with a geometric tolerance ([#1](https://github.com/salim06021/DrawCheck/issues/1)).
+
+- Folder mode, drawings with a **geometric tolerance**: SOLIDWORKS (seen with 2026 SP2.1) fails
+  `IView.GetAnnotations` (error `0x80010105`) on every view that holds a geometric tolerance when the drawing
+  is opened hidden. Up to 1.1.2, R2, R3 and R5 were then all UNVERIFIABLE for the whole drawing. Now the
+  dimensions and the other annotations are read apart: R2 is checked normally, R3 is UNVERIFIABLE only for
+  the view that could not be read (named, with the error) and checks the others, R5 finds the note elsewhere
+  on the sheet or says UNVERIFIABLE (never ERROR) when that view may hold it. Active drawing: no change.
+- Effect on the 20 SOLIDWORKS 2026 sample drawings: 18 unchanged. On the 2 with a geometric tolerance,
+  the rules now run: `gtolwitnessline` reports 2 dangling dimensions that 1.1.1 missed (its model is
+  missing; the active drawing reports them too), `cabinet_bath` 2 sheets without a tolerance note.
+- 3 new unit tests (R5 with a view that could not be read).
+
 ## 1.1.2
 
 No change of behavior: same checks and results as 1.1.1.

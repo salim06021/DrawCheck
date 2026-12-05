@@ -66,7 +66,7 @@ public static class CheckEngine
 		return new RuleResult(rule.Id, rule.Title, items);
 	}
 
-	private static string Describe(Exception ex)
+	internal static string Describe(Exception ex)
 	{
 		if (ex is COMException ex2)
 		{

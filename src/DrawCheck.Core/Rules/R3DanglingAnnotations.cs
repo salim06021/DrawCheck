@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Runtime.InteropServices;
 using SolidWorks.Interop.sldworks;
 using SolidWorks.Interop.swconst;
 
@@ -13,33 +14,45 @@ public sealed class R3DanglingAnnotations : IRule
 	public IEnumerable<CheckItem> Run(DrawingContext drawing, DrawCheckConfig config)
 	{
 		List<CheckItem> list = new List<CheckItem>();
-		int num = 0;
+		int checkedCount = 0;
+		int danglingCount = 0;
 		foreach (SheetInfo sheet in drawing.Sheets)
 		{
 			foreach (ViewInfo sheetAndView in sheet.SheetAndViews)
 			{
 				string view = (sheetAndView.IsSheet ? null : sheetAndView.Name);
-				foreach (IDisplayDimension dimension in sheetAndView.Annotations.Dimensions)
+				foreach (IDisplayDimension dimension in sheetAndView.Dimensions)
 				{
-					num++;
+					checkedCount++;
 					IAnnotation annotation = (IAnnotation)dimension.GetAnnotation();
 					if (annotation.IsDangling())
 					{
+						danglingCount++;
 						list.Add(new CheckItem(CheckStatus.Error, DimensionCheck.Label(annotation.GetName()) + " is dangling.", sheet.Name, view, annotation));
 					}
 				}
-				foreach (IAnnotation otherAnnotation in sheetAndView.Annotations.OtherAnnotations)
+				IReadOnlyList<IAnnotation> others;
+				try
 				{
-					num++;
+					others = sheetAndView.OtherAnnotations;
+				}
+				catch (COMException ex)
+				{
+					list.Add(new CheckItem(CheckStatus.Unverifiable, ViewAnnotations.UnreadableText(sheetAndView.IsSheet ? "the sheet itself" : "this view", ex), sheet.Name, view));
+					continue;
+				}
+				foreach (IAnnotation otherAnnotation in others)
+				{
+					checkedCount++;
 					if (otherAnnotation.IsDangling())
 					{
+						danglingCount++;
 						list.Add(new CheckItem(CheckStatus.Error, Describe(otherAnnotation) + " is dangling.", sheet.Name, view, otherAnnotation));
 					}
 				}
 			}
 		}
-		int count = list.Count;
-		list.Add(new CheckItem(CheckStatus.Ok, num + ((num == 1) ? " annotation" : " annotations") + " checked (dimensions included), " + (num - count) + " attached."));
+		list.Add(new CheckItem(CheckStatus.Ok, checkedCount + ((checkedCount == 1) ? " annotation" : " annotations") + " checked (dimensions included), " + (checkedCount - danglingCount) + " attached."));
 		return list;
 	}
 

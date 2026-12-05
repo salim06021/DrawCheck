@@ -19,7 +19,7 @@ public sealed class R2ModifiedDimensions : IRule
 		{
 			foreach (ViewInfo sheetAndView in sheet.SheetAndViews)
 			{
-				foreach (IDisplayDimension dimension in sheetAndView.Annotations.Dimensions)
+				foreach (IDisplayDimension dimension in sheetAndView.Dimensions)
 				{
 					num++;
 					IAnnotation annotation = (IAnnotation)dimension.GetAnnotation();
