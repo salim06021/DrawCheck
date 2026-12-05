@@ -34,6 +34,7 @@ src/DrawCheck.App/         Program (enregistre le résolveur d'interop, puis Mai
                            drawcheck.config.json (copié à côté de l'exe)
 tests/DrawCheck.Tests/     xUnit : tests unitaires + SolidWorks/ (tests d'intégration)
 testdata/                  TEST_DRAWINGS.md (plans à créer, SOLIDWORKS anglais), expected.json
+API_USED.md                membres de l'API SOLIDWORKS appelés, avec leur disponibilité d'après l'aide
 docs/                      spécification d'origine (à relire), RECONSTRUCTION.md
 release-1.1.1/             binaires d'origine, hors git
 ```
@@ -70,7 +71,6 @@ charge l'interop depuis `api\redist`. Lancer DrawCheck avec les mêmes droits qu
 ## Manquant (perdu avec le SSD)
 
 - Les plans et pièces de test (`testdata/*.SLDDRW`, `testdata/models/`) : à recréer dans SOLIDWORKS.
-- `API_USED.md` (membres de l'API utilisés, avec leur version d'apparition d'après l'aide).
 - `docs/images/` (captures du README).
 
 ## Règles de travail (spécification d'origine)
@@ -79,5 +79,6 @@ charge l'interop depuis `api\redist`. Lancer DrawCheck avec les mêmes droits qu
 - Aucune IA dans la détection. Trois résultats : OK / ERROR / UNVERIFIABLE, **jamais OK par défaut**.
 - Lecture seule stricte : la seule action permise est d'activer une feuille et de sélectionner un élément.
 - Uniquement des membres documentés de l'API SOLIDWORKS, disponibles depuis 2020, en early binding ;
-  tenir `API_USED.md` à jour ; en cas de doute sur un membre, le dire plutôt que deviner.
+  tenir `API_USED.md` à jour (liste tirée du code compilé, disponibilité tirée de l'aide installée
+  `api\sldworksapi.chm` ; procédure en fin de fichier) ; en cas de doute sur un membre, le dire plutôt que deviner.
 - Interface et code en anglais. Pas de DLL SOLIDWORKS, d'exe ni de fichier SOLIDWORKS dans git.

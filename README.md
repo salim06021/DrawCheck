@@ -65,7 +65,8 @@ the 20 SOLIDWORKS 2026 sample drawings. See [docs/RECONSTRUCTION.md](docs/RECONS
 ## Compatibility
 
 - **SOLIDWORKS 2020 or later:** every API member used is available in 2020 according to the API help.
-  18 old members carry no version line in the help and are marked as "not proven" in API_USED.md.
+  16 old members carry no version line in the SOLIDWORKS 2026 API help and are marked as "not proven" in
+  API_USED.md.
 - **Tested only on SOLIDWORKS 2024 SP1.**
 - **Windows 10/11, x64, .NET Framework 4.8.**
 
