@@ -34,6 +34,7 @@ affiche ce qu'il y relit. **Il ne remplace pas le contrôle à l'œil** des plan
 - Fond de plan : `a3 - iso.slddrt` du dossier `lang\english\sheetformat`, A3 paysage, premier dièdre,
   échelle 1:1.
 - Note à repère des plans 04 et 08 : texte `HOLE`.
+- Cote 100 des plans 03 et 08 : cote de référence du plan, pas la cote de modèle (voir « Cote 100 »).
 - Plans 04 et 08 : après la suppression du trou, toutes les annotations détachées **autres** que la
   cote de référence et la note à repère sont supprimées (les cotes du trou insérées par « Model Items »
   et la marque de centre). Le générateur affiche chaque suppression et vérifie qu'il reste exactement
@@ -71,7 +72,7 @@ puis applique la colonne « Erreur volontaire ».
 |---|---|---|
 | `01_perfect.SLDDRW` | `TD_Plate` | Aucune |
 | `02_R1_missing_properties.SLDDRW` | `TD_Plate_NoProps` | Propriétés du plan : **supprimer** `DrawnBy`, **vider** `Revision` |
-| `03_R2_modified_dimensions.SLDDRW` | `TD_Plate` | Cote **100** : dans le texte de cote, effacer `<DIM>` et taper `100` à la main. Cote d'épaisseur **10** : cocher « Override value » et mettre `12` |
+| `03_R2_modified_dimensions.SLDDRW` | `TD_Plate` | Cote **100** : dans la vue de face, supprimer la cote de modèle 100 (du plan seulement), la remplacer par une **cote de référence** du bord inférieur, puis dans son texte effacer `<DIM>` et taper `100` (voir « Cote 100 » ci-dessous). Cote d'épaisseur **10** : cocher « Override value » et mettre `12` |
 | `04_R3_dangling_annotations.SLDDRW` | `TD_Plate_Dangling` | Voir « annotations détachées » ci-dessous |
 | `05_R4_underdefined_sketch.SLDDRW` | `TD_Plate_Underdefined` | Aucune dans le plan (l'erreur est dans la pièce) |
 | `06_R5_missing_tolerance_note.SLDDRW` | `TD_Plate` | **Deux feuilles.** `Sheet1` complète, **avec** la note. Ajouter `Sheet2` avec une vue de face de `TD_Plate` et **sans** note de tolérances |
@@ -89,6 +90,21 @@ puis applique la colonne « Erreur volontaire ».
    `Hole` avec son esquisse, puis enregistre la pièce.
 6. Rouvre le plan : la cote et la note doivent apparaître comme détachées (couleur « dangling »).
    Enregistre le plan.
+
+### Cote 100 (plans 03 et 08)
+
+Le texte d'une cote de **modèle** (`D1@Sketch1`, insérée par « Model Items ») est enregistré dans la
+**pièce**, pas dans le plan : seul l'indicateur « valeur masquée » reste dans le plan. Modifié depuis le
+plan, ce texte est perdu si la pièce n'est pas enregistrée (la cote s'affiche alors vide). S'il est
+enregistré, il change `TD_Plate`, partagée avec les plans 01, 06 et 07. On utilise donc une cote de
+**référence**, dont le texte appartient au plan :
+
+1. Dans la vue de face, sélectionne la cote 100 et supprime-la (elle disparaît du plan, la pièce la garde).
+2. Smart Dimension sur le bord inférieur de la plaque : cote de référence de 100, placée au même endroit.
+3. Dans son texte de cote, efface `<DIM>` et tape `100`. Enregistre le plan, **pas** la pièce.
+
+Contrôle : refermé puis rouvert, le plan doit afficher `100` ; DrawCheck doit signaler
+`value replaced by text (no <DIM> in the dimension text), shows "100"`.
 
 ## Résultats attendus (`expected.json`)
 

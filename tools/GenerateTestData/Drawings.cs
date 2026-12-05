@@ -107,7 +107,7 @@ namespace GenerateTestData
 
             if (spec.ModifyDimensions)
             {
-                ModifyDimensions(drawing);
+                ModifyDimensions(doc, drawing, front);
             }
             string[] danglingTargets = spec.Dangling ? AddDanglingCandidates(doc, front) : null;
 
@@ -231,12 +231,47 @@ namespace GenerateTestData
             return found[0];
         }
 
-        private static void ModifyDimensions(IDrawingDoc drawing)
+        /// <summary>
+        /// Dimension 100 with its value replaced by the typed text "100", and thickness overridden to 12.
+        /// The text of a model dimension (D1@Sketch1) is saved in the part, not in the drawing: set from the
+        /// drawing, it is lost unless the part is saved, and the part is shared with other drawings. So the
+        /// model dimension 100 is removed from the drawing (the part keeps it) and replaced by a reference
+        /// dimension of the bottom edge, whose text belongs to the drawing.
+        /// </summary>
+        private static void ModifyDimensions(IModelDoc2 doc, IDrawingDoc drawing, IView front)
         {
+            IModelDoc2 model = front.ReferencedDocument;
+            Sw.Require(model != null, "The front view has no loaded model.");
+            IFeature sketch1 = Sw.Feature(model, Parts.Sketch1);
+            int modelDimensions = Sw.DisplayDimensions(sketch1).Count;
+
             IDisplayDimension dim100 = FindDimension(drawing, Parts.Sketch1, Parts.Length);
-            dim100.SetText((int)swDimensionTextParts_e.swDimensionTextAll, "100");
-            Sw.Require(!dim100.ShowDimensionValue, "Dimension 100 still shows its value after SetText.");
-            Log.Fact(Sw.FullName(dim100) + ": value hidden, prefix \"" + dim100.GetText((int)swDimensionTextParts_e.swDimensionTextPrefix) + "\"");
+            IAnnotation dim100Annotation = (IAnnotation)dim100.GetAnnotation();
+            double[] position = (double[])dim100Annotation.GetPosition();
+            string modelName = Sw.FullName(dim100);
+            doc.ClearSelection2(true);
+            Sw.Require(dim100Annotation.Select3(false, null), "Could not select dimension 100.");
+            Sw.Require(doc.Extension.DeleteSelection2(0), "Could not delete dimension 100 from the drawing.");
+            doc.ClearSelection2(true);
+            Sw.Require(Sw.Annotations(drawing).Where(a => a.IsDimension).All(a => Sw.FullName((IDisplayDimension)a.Annotation.GetSpecificAnnotation()) != modelName),
+                modelName + " is still in the drawing after deleting it.");
+            Sw.Require(Sw.DisplayDimensions(sketch1).Count == modelDimensions, "Deleting dimension 100 from the drawing changed the part.");
+            Log.Info("model dimension " + modelName + " removed from the drawing (the part keeps it)");
+
+            IBody2 body = Sw.SolidBody((IPartDoc)model);
+            double frontZ = ((double[])body.GetBodyBox())[5];
+            IEdge bottom = Sw.LineEdge(Sw.Items<IEdge>(body.GetEdges()),
+                (a, b) => Sw.Near(a[1], 0) && Sw.Near(b[1], 0) && Sw.Near(a[2], frontZ) && Sw.Near(b[2], frontZ), "the bottom edge of the front face");
+            Sw.Require(front.SelectEntity(bottom, false), "Could not select the bottom edge in the front view.");
+            IDisplayDimension reference = doc.AddDimension2(position[0], position[1], 0) as IDisplayDimension;
+            doc.ClearSelection2(true);
+            Sw.Require(reference != null, "The reference dimension 100 was not created.");
+            double value = ((IDimension)reference.GetDimension2(0)).Value;
+            Sw.Require(Sw.Near(value, 100, 1e-6), "The reference dimension measures " + value + " (drawing units), expected 100.");
+            reference.SetText((int)swDimensionTextParts_e.swDimensionTextAll, "100");
+            Sw.Require(!reference.ShowDimensionValue, "Dimension 100 still shows its value after SetText.");
+            Log.Fact("reference dimension " + ((IAnnotation)reference.GetAnnotation()).GetName() + " on the bottom edge (" + value
+                + " drawing units): value hidden, prefix \"" + reference.GetText((int)swDimensionTextParts_e.swDimensionTextPrefix) + "\"");
 
             IDisplayDimension thickness = FindDimension(drawing, Parts.Extrude, Parts.Thickness);
             Sw.Require(thickness.SetOverride(true, 0.012), "SetOverride failed on the thickness.");
