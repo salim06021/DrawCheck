@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Builds the test parts and drawings of testdata/TEST_DRAWINGS.md through the SOLIDWORKS API.
+       Development tool only: it writes SOLIDWORKS files and is never shipped with DrawCheck. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>GenerateTestData</AssemblyName>
+    <RootNamespace>GenerateTestData</RootNamespace>
+    <UsesSolidWorks>true</UsesSolidWorks>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- No SolidWorksLocator here: copy the interop DLLs next to the tool (never committed). -->
+    <Reference Update="SolidWorks.Interop.sldworks" Private="true" />
+    <Reference Update="SolidWorks.Interop.swconst" Private="true" />
+  </ItemGroup>
+</Project>

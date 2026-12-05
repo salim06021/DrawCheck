@@ -12,6 +12,33 @@ ils sont à recréer sur chaque poste d'après ce document.
 Crée d'abord toutes les pièces, puis les plans. Pour les plans 04 et 08, il y a un ordre précis
 (voir « annotations détachées »).
 
+## Génération automatique
+
+`tools/GenerateTestData` crée les 13 fichiers par l'API SOLIDWORKS, d'après ce document. SOLIDWORKS
+ouvert, aucun document ouvert, depuis la racine du dépôt :
+
+```powershell
+dotnet build tools\GenerateTestData\GenerateTestData.csproj -p:Platform=x64 -c Release
+tools\GenerateTestData\bin\x64\Release\net48\GenerateTestData.exe
+```
+
+Il refuse d'écraser des fichiers existants sans `--overwrite`. Chaque étape est relue par l'API et
+affichée ; un résultat inattendu arrête tout. À la fin, il rouvre les 8 plans en lecture seule et
+affiche ce qu'il y relit. **Il ne remplace pas le contrôle à l'œil** des plans dans SOLIDWORKS.
+
+Écarts et choix par rapport à la procédure manuelle :
+
+- Noms anglais imposés quelle que soit la langue de SOLIDWORKS : `Sketch1`, `Sketch2`, `Boss-Extrude1`,
+  `Hole`, configuration `Default`, feuilles `Sheet1` / `Sheet2`. Les autres noms (plans de référence,
+  vues, annotations) restent dans la langue de SOLIDWORKS.
+- Fond de plan : `a3 - iso.slddrt` du dossier `lang\english\sheetformat`, A3 paysage, premier dièdre,
+  échelle 1:1.
+- Note à repère des plans 04 et 08 : texte `HOLE`.
+- Plans 04 et 08 : après la suppression du trou, toutes les annotations détachées **autres** que la
+  cote de référence et la note à repère sont supprimées (les cotes du trou insérées par « Model Items »
+  et la marque de centre). Le générateur affiche chaque suppression et vérifie qu'il reste exactement
+  2 annotations détachées.
+
 ## Règles communes
 
 - **Fond de plan :** choisis un format A3 ou A4 dont le cartouche ne contient **aucun** des mots-clés

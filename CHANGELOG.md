@@ -4,6 +4,8 @@
 
 - Source rebuilt from the 1.1.1 binaries after the original was lost; no change of behavior
   (see [docs/RECONSTRUCTION.md](docs/RECONSTRUCTION.md)). New xUnit test suite and `testdata/expected.json`.
+- New development tool `tools/GenerateTestData`: builds the test parts and drawings of
+  `testdata/TEST_DRAWINGS.md` through the SOLIDWORKS API. Not part of the release.
 
 ## 1.1.1
 

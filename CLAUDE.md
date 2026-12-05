@@ -33,6 +33,7 @@ src/DrawCheck.Core/Rules/  R1TitleBlockProperties … R5ToleranceNote
 src/DrawCheck.App/         Program (enregistre le résolveur d'interop, puis MainForm), MainForm,
                            drawcheck.config.json (copié à côté de l'exe)
 tests/DrawCheck.Tests/     xUnit : tests unitaires + SolidWorks/ (tests d'intégration)
+tools/GenerateTestData/    outil de dev : crée les pièces et plans de testdata/ par l'API (jamais livré)
 testdata/                  TEST_DRAWINGS.md (plans à créer, SOLIDWORKS anglais), expected.json
 API_USED.md                membres de l'API SOLIDWORKS appelés, avec leur disponibilité d'après l'aide
 docs/                      spécification d'origine (à relire), RECONSTRUCTION.md
@@ -63,14 +64,16 @@ dotnet test tests\DrawCheck.Tests\DrawCheck.Tests.csproj -p:Platform=x64 --filte
 - Tests d'intégration (18, trait `Category=SolidWorks`, une seule collection xUnit, séquentielle) :
   SOLIDWORKS ouvert, aucun document ouvert. 8 plans × (ouvert normalement + mode mise en plan détaillée)
   + mode dossier + connexion. **Ils échouent tant que les plans de `testdata/` n'ont pas été créés**
-  d'après `TEST_DRAWINGS.md` (hors git).
+  d'après `TEST_DRAWINGS.md` (hors git) : `tools\GenerateTestData` les crée (section « Génération
+  automatique » de `TEST_DRAWINGS.md`), puis contrôle à l'œil dans SOLIDWORKS.
 
 À l'exécution, `SolidWorksLocator` lit `HKLM\SOFTWARE\SolidWorks\SOLIDWORKS yyyy\Setup` (2020+) et
 charge l'interop depuis `api\redist`. Lancer DrawCheck avec les mêmes droits que SOLIDWORKS.
 
 ## Manquant (perdu avec le SSD)
 
-- Les plans et pièces de test (`testdata/*.SLDDRW`, `testdata/models/`) : à recréer dans SOLIDWORKS.
+- Les plans et pièces de test (`testdata/*.SLDDRW`, `testdata/models/`) : à recréer avec
+  `tools\GenerateTestData` (ou à la main), puis à contrôler à l'œil.
 - `docs/images/` (captures du README).
 
 ## Règles de travail (spécification d'origine)
