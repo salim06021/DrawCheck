@@ -29,8 +29,9 @@ src/DrawCheck.Core/        moteur : ConfigLoader, CheckEngine + IRule, DrawingRu
 src/DrawCheck.Core/Rules/  R1TitleBlockProperties … R5ToleranceNote
 src/DrawCheck.App/         Program (enregistre le résolveur d'interop, puis MainForm), MainForm,
                            drawcheck.config.json (copié à côté de l'exe)
-testdata/TEST_DRAWINGS.md  description des 8 plans de test (version de la phase 1)
-release-1.1.1/             binaires d'origine, hors git
+testdata/TEST_DRAWINGS.md  les 8 plans de test (SOLIDWORKS anglais) et leurs résultats attendus
+docs/prompt_claude_code_drawcheck.md  spécification d'origine (rôle, règles, phases) : la relire
+release-1.1.1/             binaires d'origine, hors git ; sauvegardés dans la Release GitHub v1.1.1
 ```
 
 ## Règles R1–R5
@@ -56,9 +57,12 @@ charge l'interop depuis `api\redist`. Lancer DrawCheck avec les mêmes droits qu
 
 ## Manquant (perdu avec le SSD)
 
-- `tests/DrawCheck.Tests` : 143 tests unitaires + 18 tests d'intégration (`Category=SolidWorks`).
-- `testdata/expected.json`, ainsi que les plans et pièces de test (à recréer dans SOLIDWORKS d'après
-  `TEST_DRAWINGS.md` ; ils restent hors git).
+- `tests/DrawCheck.Tests` : 143 tests unitaires + 18 tests d'intégration. Framework : **xUnit**,
+  adaptateur VSTest `xunit.runner.visualstudio` 2.8.2. Les tests SOLIDWORKS ont le trait
+  `Category=SolidWorks` et sont dans **une seule collection** (exécution séquentielle : en parallèle
+  ils se gênent dans SOLIDWORKS).
+- `testdata/expected.json` (à refaire d'après le tableau « Résultats attendus » de `TEST_DRAWINGS.md`),
+  ainsi que les plans et pièces de test (à recréer dans SOLIDWORKS ; ils restent hors git).
 - `API_USED.md` (liste des membres de l'API avec leur version), `docs/images/` (captures du README).
 
 ## Règles de travail (spécification d'origine)
